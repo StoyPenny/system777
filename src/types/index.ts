@@ -16,7 +16,7 @@ export interface GameTheme {
 export type GameType = "slots" | "poker" | "roulette";
 
 export interface PokerCard {
-  suit: "♠" | "♥" | "♦" | "♣";
+  suit: "♠" | "♥" | "♦" | "♣" | "★";
   value: string;
   numericValue: number;
 }

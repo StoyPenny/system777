@@ -42,6 +42,7 @@ A tabletop arcade casino system built with Next.js. Designed to run as a kiosk o
 | **Mines** | Uncover tiles on a grid while avoiding hidden mines. Cash out before you hit one. |
 | **Tower** | Climb a tower floor by floor. Each row has two safe tiles and one trap. |
 | **Horses** | Five horses race down the track. Pick the winner before they're off. |
+| **Scratch-Offs** | Buy themed scratch cards (Lucky 7s, Match-3, Multiplier Vault) and rub off metallic foil with your finger or quick-reveal with Space. |
 
 ### Roulette
 European single-zero wheel. Place multiple bets per spin across Red/Black (2×), Odd/Even (2×), Low/High (2×), Dozens (3×), and Green 0 (35×). Tracks recent results with a color history board.

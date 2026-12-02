@@ -7,7 +7,7 @@ import WinEffect from "@/components/WinEffect";
 import { saveSession } from "@/lib/session";
 import { useSessionUser } from "@/lib/useSessionUser";
 import { playWin, playBigWin, playLose, playCardFlip } from "@/lib/sounds";
-import { makeDeck, isRed } from "@/lib/poker";
+import { makeDeck, isRed, isJoker } from "@/lib/poker";
 import { VideoPokerVariant } from "@/lib/videoPoker";
 import { PokerCard } from "@/types";
 
@@ -42,7 +42,7 @@ export default function VideoPokerGame({ variant, theme }: { variant: VideoPoker
       setMessage(bet < MIN_BET ? `MINIMUM BET IS ${MIN_BET}!` : "NOT ENOUGH CREDITS!");
       return;
     }
-    const newDeck = makeDeck();
+    const newDeck = makeDeck(variant.useJoker);
     const dealt = newDeck.slice(0, 5);
     setHand(dealt);
     setDeck(newDeck.slice(5));
@@ -132,7 +132,7 @@ export default function VideoPokerGame({ variant, theme }: { variant: VideoPoker
       <WinEffect show={winEffect.show} game="poker" big={winEffect.big}
         onDone={() => setWinEffect({ show: false, big: false })} />
 
-      <div className="flex flex-col items-center justify-center flex-1 gap-5 p-4 md:p-6 pt-24">
+      <div className="flex flex-col items-center justify-center flex-1 gap-5 px-4 md:px-6 pt-24 pb-6">
         <button onClick={() => router.push("/games/poker")}
           className="self-start px-4 py-2 bg-black/40 hover:bg-black/60 border border-neutral-700 rounded-lg text-sm font-mono">
           ← [ESC] POKER MENU
@@ -163,7 +163,8 @@ export default function VideoPokerGame({ variant, theme }: { variant: VideoPoker
                 return <div key={i} className="flex-1 aspect-[2/3] bg-neutral-900 rounded-xl border-2 border-neutral-700 flex items-center justify-center text-4xl text-neutral-700">?</div>;
               }
               const wild = variant.isWild?.(card) ?? false;
-              const color = isRed(card) ? "text-red-500" : "text-neutral-900";
+              const joker = isJoker(card);
+              const color = joker ? "text-purple-700" : isRed(card) ? "text-red-500" : "text-neutral-900";
               return (
                 <button key={i} onClick={() => toggleHold(i)} disabled={phase !== "hold"}
                   className={`relative flex-1 aspect-[2/3] rounded-xl border-4 flex flex-col items-center justify-center gap-1 transition-all active:scale-95 disabled:cursor-default ${

@@ -126,3 +126,39 @@ export function playBonusTrigger() {
   );
 }
 
+export function playScratch() {
+  // Short metallic foil rub — filtered noise burst
+  const a = ac();
+  if (!a) return;
+  const duration = 0.045;
+  const frames = Math.floor(a.sampleRate * duration);
+  const buf = a.createBuffer(1, frames, a.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < frames; i++) data[i] = Math.random() * 2 - 1;
+  const src = a.createBufferSource();
+  src.buffer = buf;
+
+  const bandpass = a.createBiquadFilter();
+  bandpass.type = "bandpass";
+  bandpass.frequency.value = 2200 + Math.random() * 1100;
+  bandpass.Q.value = 1.6;
+
+  const gain = a.createGain();
+  src.connect(bandpass);
+  bandpass.connect(gain);
+  gain.connect(a.destination);
+
+  const t = a.currentTime;
+  gain.gain.setValueAtTime(0.14, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+  src.start(t);
+  src.stop(t + duration + 0.01);
+}
+
+export function playQuickReveal() {
+  // Crisp metallic foil tear / sweep across the card
+  noise(0, 0.18, 0.22, 1800);
+  tone(660, 0.04, 0.09, "sine", 0.12);
+  tone(990, 0.11, 0.12, "sine", 0.14);
+}
+

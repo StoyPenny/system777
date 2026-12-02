@@ -17,8 +17,8 @@ const GAMES = [
   },
   {
     id: "poker",
-    name: "Video Poker",
-    description: "Hold or draw for the best hand",
+    name: "Poker",
+    description: "6 variants — video poker and table games",
     emoji: "🃏",
     keys: "[2]",
     color: "from-green-900 to-green-950",

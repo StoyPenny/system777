@@ -43,7 +43,7 @@ export default function PokerPickerPage() {
           <p className="text-neutral-500 text-sm mt-1">Choose a variant</p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 w-full max-w-2xl">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 w-full max-w-5xl">
           {POKER_VARIANTS.map((variant, i) => (
             <button
               key={variant.id}

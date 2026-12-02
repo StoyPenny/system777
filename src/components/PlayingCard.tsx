@@ -1,9 +1,10 @@
 import { PokerCard } from "@/types";
-import { isRed } from "@/lib/poker";
+import { isRed, isJoker } from "@/lib/poker";
 
-type Size = "sm" | "md";
+type Size = "xs" | "sm" | "md";
 
 const SIZES: Record<Size, { box: string; value: string; suit: string }> = {
+  xs: { box: "w-11 h-16 md:w-14 md:h-20 rounded-lg", value: "text-sm md:text-lg", suit: "text-base md:text-xl" },
   sm: { box: "w-14 h-20 md:w-16 md:h-24 rounded-lg", value: "text-lg md:text-xl", suit: "text-xl md:text-2xl" },
   md: { box: "w-16 h-24 md:w-20 md:h-28 rounded-xl", value: "text-xl md:text-2xl", suit: "text-2xl md:text-3xl" },
 };
@@ -38,18 +39,19 @@ export default function PlayingCard({
       </div>
     );
   }
-  const color = isRed(card) ? "text-red-600" : "text-neutral-900";
+  const joker = isJoker(card);
+  const color = joker ? "text-purple-700" : isRed(card) ? "text-red-600" : "text-neutral-900";
   return (
     <div
-      className={`${s.box} relative shrink-0 bg-white border-2 flex flex-col items-center justify-center gap-0.5 shadow-lg select-none transition-all
-        ${highlight ? "border-yellow-400 ring-4 ring-yellow-400/50 -translate-y-1" : wild ? "border-purple-500" : "border-neutral-300"}
+      className={`${s.box} relative shrink-0 ${joker ? "bg-purple-50" : "bg-white"} border-2 flex flex-col items-center justify-center gap-0.5 shadow-lg select-none transition-all
+        ${highlight ? "border-yellow-400 ring-4 ring-yellow-400/50 -translate-y-1" : (wild || joker) ? "border-purple-500" : "border-neutral-300"}
         ${dim ? "opacity-40" : ""}`}
     >
       <span className={`${s.value} font-black leading-none ${color}`}>{card.value}</span>
       <span className={`${s.suit} leading-none ${color}`}>{card.suit}</span>
-      {wild && (
+      {(wild || joker) && (
         <span className="absolute -top-2 left-1/2 -translate-x-1/2 px-1 rounded bg-purple-600 text-white text-[9px] font-black tracking-wider">
-          WILD
+          {joker ? "JOKER" : "WILD"}
         </span>
       )}
     </div>

@@ -10,7 +10,7 @@ const GAMES = [
   {
     id: "slots",
     name: "Slot Machine",
-    description: "Match symbols for big wins",
+    description: "8 machines — 3-reel classics & 5-reel bonus video slots",
     emoji: "🎰",
     keys: "[1]",
     color: "from-red-900 to-red-950",

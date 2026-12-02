@@ -55,3 +55,16 @@ body {
 .s777-rise  { animation: s777-rise  ease-out forwards; }
 .s777-burst { animation: s777-burst ease-out forwards; }
 .s777-flash { animation: s777-flash ease-in-out forwards; }
+
+@keyframes s777-cell-win {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.12); }
+}
+@keyframes s777-anticipation {
+  0%, 100% { box-shadow: inset 0 0 18px rgba(250, 204, 21, 0.35), 0 0 16px rgba(250, 204, 21, 0.45); }
+  50%      { box-shadow: inset 0 0 32px rgba(250, 204, 21, 0.8),  0 0 28px rgba(250, 204, 21, 0.85); }
+}
+
+.s777-cell-win      { animation: s777-cell-win 0.75s ease-in-out infinite; }
+.s777-anticipation  { animation: s777-anticipation 0.55s ease-in-out infinite; }
+

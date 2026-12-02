@@ -162,6 +162,48 @@ export function playQuickReveal() {
   tone(990, 0.11, 0.12, "sine", 0.14);
 }
 
+// ── Coin Pusher sounds ───────────────────────────────
+
+let lastClinkAt = 0;
+
+export function playCoinDrop() {
+  // Bright metallic drop ping
+  const base = 1850 + Math.random() * 250;
+  tone(base, 0, 0.07, "sine", 0.14);
+  tone(base * 1.48, 0.015, 0.05, "triangle", 0.08);
+  noise(0, 0.02, 0.1, 4500);
+}
+
+export function playCoinClink() {
+  // Subtle rate-limited metallic clink when coins settle/collide
+  const now = performance.now();
+  if (now - lastClinkAt < 55) return;
+  lastClinkAt = now;
+  const f = 2200 + Math.random() * 900;
+  tone(f, 0, 0.035, "sine", 0.06);
+}
+
+export function playCoinCollect() {
+  // Sparkling dual-tone payout tray chime
+  const f = 1318 + Math.random() * 140;
+  tone(f, 0, 0.11, "sine", 0.18);
+  tone(f * 1.33, 0.055, 0.14, "triangle", 0.16);
+}
+
+export function playPrizeCollect() {
+  // Rich ascending arpeggio for Ruby/Sapphire/Gold Bar/777
+  [784, 988, 1175, 1568, 2093].forEach((f, i) =>
+    tone(f, i * 0.055, 0.22, "triangle", 0.2)
+  );
+}
+
+export function playNudge() {
+  // Low mechanical cabinet thump
+  tone(110, 0, 0.14, "triangle", 0.3);
+  tone(75, 0.03, 0.12, "sine", 0.25);
+  noise(0, 0.08, 0.2, 600);
+}
+
 // ── Slingo sounds ────────────────────────────────────
 
 export function playSlingoDab() {

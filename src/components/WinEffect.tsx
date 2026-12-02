@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo } from "react";
 
-type GameId = "slots" | "poker" | "roulette" | "blackjack" | "keno" | "baccarat" | "hilo" | "highcard" | "war" | "reddog" | "bingo" | "yacht" | "mines" | "tower" | "horses" | "crownanchor";
+type GameId = "slots" | "poker" | "roulette" | "blackjack" | "keno" | "baccarat" | "hilo" | "highcard" | "war" | "reddog" | "bingo" | "yacht" | "mines" | "tower" | "horses" | "crownanchor" | "craps" | "plinko" | "crash";
 
 interface WinEffectProps {
   show: boolean;
@@ -131,6 +131,24 @@ const CONFIGS: Record<GameId, {
     winEmoji: ["👑", "⚓", "♥", "♠", "👑", "♦", "⚓"],
     bigEmoji: ["👑", "👑", "⚓", "♥", "💰", "⭐", "👑", "⚓", "🌟", "💎"],
     flashColor: "rgba(217,70,239,0.28)",  // fuchsia
+  },
+  craps: {
+    style: "burst",
+    winEmoji: ["🎲", "🎲", "💰", "⭐", "🎲", "🪙", "💰"],
+    bigEmoji: ["🎲", "🎲", "💰", "⭐", "🌟", "💎", "🎲", "🪙", "💰", "🔥"],
+    flashColor: "rgba(168,162,158,0.30)", // stone
+  },
+  plinko: {
+    style: "fall",
+    winEmoji: ["🩷", "⚪", "💰", "🩷", "⭐", "⚪", "🪙"],
+    bigEmoji: ["🩷", "⚪", "💰", "⭐", "🌟", "💎", "🩷", "🪙", "💰", "🔥"],
+    flashColor: "rgba(236,72,153,0.28)",  // pink
+  },
+  crash: {
+    style: "rise",
+    winEmoji: ["🚀", "💰", "⭐", "🚀", "🪙", "✨", "💰"],
+    bigEmoji: ["🚀", "🚀", "🌕", "⭐", "🌟", "💰", "💎", "🚀", "✨", "🪐"],
+    flashColor: "rgba(148,163,184,0.30)", // slate
   },
 };
 

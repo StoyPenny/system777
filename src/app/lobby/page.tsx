@@ -177,6 +177,15 @@ const GAMES = [
     color: "from-slate-800 to-slate-950",
     border: "border-slate-600 hover:border-slate-400",
   },
+  {
+    id: "scratchoffs",
+    name: "Scratch-Offs",
+    description: "Rub metallic foil off themed instant-win cards",
+    emoji: "🎟️",
+    keys: "[S]",
+    color: "from-zinc-800 to-zinc-950",
+    border: "border-zinc-500 hover:border-yellow-400",
+  },
 ];
 
 export default function Lobby() {
@@ -210,6 +219,7 @@ export default function Lobby() {
       if (e.key.toLowerCase() === "d") router.push("/games/craps");
       if (e.key.toLowerCase() === "p") router.push("/games/plinko");
       if (e.key.toLowerCase() === "x") router.push("/games/crash");
+      if (e.key.toLowerCase() === "s") router.push("/games/scratchoffs");
       if (e.key === "Escape") handleLogout();
     };
     window.addEventListener("keydown", handle);

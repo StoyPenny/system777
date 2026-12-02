@@ -36,13 +36,13 @@ export default function PokerTableShell({
       <BalanceBar user={user} onLogout={() => router.replace("/")} />
       <WinEffect show={winEffect.show} game="poker" big={winEffect.big} onDone={onWinEffectDone} />
 
-      <div className="flex flex-col items-center gap-5 p-4 md:p-6 pt-24 pb-8 w-full max-w-2xl mx-auto">
+      <div className="flex flex-col items-center flex-1 gap-5 px-4 md:px-6 pt-24 pb-8 w-full">
         <button onClick={() => router.push("/games/poker")}
           className="self-start px-4 py-2 bg-black/40 hover:bg-black/60 border border-neutral-700 rounded-lg text-sm font-mono">
           ← [ESC] POKER MENU
         </button>
 
-        <div className={`w-full ${theme.felt} rounded-3xl p-4 md:p-6 border-8 ${theme.border} shadow-2xl`}>
+        <div className={`w-full max-w-2xl ${theme.felt} rounded-3xl p-4 md:p-6 border-8 ${theme.border} shadow-2xl`}>
           <div className="flex items-center justify-between gap-3 pb-3 mb-4 border-b border-white/10">
             <span className={`text-lg font-black tracking-widest ${theme.accent}`}>{title}</span>
             {headerRight}

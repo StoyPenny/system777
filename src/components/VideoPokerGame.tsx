@@ -132,7 +132,7 @@ export default function VideoPokerGame({ variant, theme }: { variant: VideoPoker
       <WinEffect show={winEffect.show} game="poker" big={winEffect.big}
         onDone={() => setWinEffect({ show: false, big: false })} />
 
-      <div className="flex flex-col items-center justify-center flex-1 gap-5 p-4 md:p-6 pt-24">
+      <div className="flex flex-col items-center justify-center flex-1 gap-5 px-4 md:px-6 pt-24 pb-6">
         <button onClick={() => router.push("/games/poker")}
           className="self-start px-4 py-2 bg-black/40 hover:bg-black/60 border border-neutral-700 rounded-lg text-sm font-mono">
           ← [ESC] POKER MENU

@@ -9,7 +9,7 @@ const GAMES = [
   {
     id: "slots",
     name: "Slot Machine",
-    description: "Match symbols for big wins",
+    description: "8 machines — 3-reel classics & 5-reel bonus video slots",
     emoji: "🎰",
     keys: "[1]",
     color: "from-red-900 to-red-950",
@@ -177,15 +177,6 @@ const GAMES = [
     color: "from-slate-800 to-slate-950",
     border: "border-slate-600 hover:border-slate-400",
   },
-  {
-    id: "videoslots",
-    name: "Video Slots",
-    description: "5 reels, 20 paylines, Wilds, Scatters & Free Spins",
-    emoji: "🌟",
-    keys: "[V]",
-    color: "from-amber-800 via-yellow-950 to-orange-950",
-    border: "border-amber-500 hover:border-yellow-300",
-  },
 ];
 
 export default function Lobby() {
@@ -219,7 +210,6 @@ export default function Lobby() {
       if (e.key.toLowerCase() === "d") router.push("/games/craps");
       if (e.key.toLowerCase() === "p") router.push("/games/plinko");
       if (e.key.toLowerCase() === "x") router.push("/games/crash");
-      if (e.key.toLowerCase() === "v") router.push("/games/videoslots");
       if (e.key === "Escape") handleLogout();
     };
     window.addEventListener("keydown", handle);

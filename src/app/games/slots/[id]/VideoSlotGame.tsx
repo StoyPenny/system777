@@ -677,7 +677,7 @@ export default function VideoSlotGame({ config }: VideoSlotGameProps) {
         if (showPaytable) {
           setShowPaytable(false);
         } else {
-          router.push("/games/videoslots");
+          router.push("/games/slots");
         }
         return;
       }
@@ -769,10 +769,10 @@ export default function VideoSlotGame({ config }: VideoSlotGameProps) {
         {/* Top Navigation Row */}
         <div className="flex items-center justify-between w-full max-w-4xl gap-2">
           <button
-            onClick={() => router.push("/games/videoslots")}
+            onClick={() => router.push("/games/slots")}
             className="px-4 py-2 bg-black/40 hover:bg-black/60 border border-neutral-700 rounded-lg text-sm font-mono"
           >
-            ← [ESC] VIDEO SLOTS
+            ← [ESC] ALL MACHINES
           </button>
 
           <div className="flex items-center gap-2">

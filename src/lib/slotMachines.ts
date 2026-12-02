@@ -74,7 +74,7 @@ export const SLOT_MACHINES: SlotMachineConfig[] = [
  * 5-REEL VIDEO SLOT REGISTRY
  *
  * To add a new 5-reel video slot machine, append an entry to VIDEO_SLOT_MACHINES.
- * The video slots picker and game pages read this array automatically.
+ * The unified slot picker (/games/slots) and /games/slots/[id] routes read this array automatically.
  */
 
 export interface VideoSlotSymbol {

@@ -158,8 +158,7 @@ src/
 │   ├── page.tsx                    # Profile select / PIN login
 │   ├── lobby/page.tsx              # Game picker
 │   └── games/
-│       ├── slots/[id]/             # Classic 3-reel slot machines (5 themed machines)
-│       ├── videoslots/[id]/        # 5-reel video slots with Wilds, Scatters & Free Spins
+│       ├── slots/[id]/             # 3-reel classic slots (5) & 5-reel bonus video slots (3)
 │       ├── poker/
 │       │   ├── video-poker/        # Jacks or Better
 │       │   └── three-card/         # 3-Card Poker vs dealer

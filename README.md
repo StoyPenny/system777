@@ -38,6 +38,7 @@ A tabletop arcade casino system built with Next.js. Designed to run as a kiosk o
 | Game | Description |
 |---|---|
 | **Slots** (5 machines) | Three-reel spinners in themed packs. Two of a kind = 2×, Jackpot = 10×. |
+| **Video Slots** (3 machines) | Five-reel, 20-payline video slots with 2× Wilds, Scatter Free Spins, retriggers, and progressive bonus multipliers. |
 | **Mines** | Uncover tiles on a grid while avoiding hidden mines. Cash out before you hit one. |
 | **Tower** | Climb a tower floor by floor. Each row has two safe tiles and one trap. |
 | **Horses** | Five horses race down the track. Pick the winner before they're off. |
@@ -45,7 +46,7 @@ A tabletop arcade casino system built with Next.js. Designed to run as a kiosk o
 ### Roulette
 European single-zero wheel. Place multiple bets per spin across Red/Black (2×), Odd/Even (2×), Low/High (2×), Dozens (3×), and Green 0 (35×). Tracks recent results with a color history board.
 
-### Slot Machines
+### Slot Machines (3-Reel)
 | Machine | Theme |
 |---|---|
 | Classic Fruits | 🍒 The original one-armed bandit |
@@ -53,6 +54,13 @@ European single-zero wheel. Place multiple bets per spin across Red/Black (2×),
 | Pharaohs Gold | 👑 Ancient riches await |
 | Cocktail Hour | 🍹 Last round — bet it all |
 | Wild Safari | 🦁 Hunt the big five |
+
+### Video Slots (5-Reel Bonus)
+| Machine | Theme |
+|---|---|
+| Dragon's Fortune | 🐉 Golden wilds & imperial free spins (up to 10×) |
+| Olympus Thunder | ⚡ Lightning wilds & rising Zeus multipliers (up to 12×) |
+| Neon Heist | 🔐 Crack the vault for up to 18 free spins (up to 8×) |
 
 ---
 
@@ -150,7 +158,8 @@ src/
 │   ├── page.tsx                    # Profile select / PIN login
 │   ├── lobby/page.tsx              # Game picker
 │   └── games/
-│       ├── slots/[id]/             # Slot machines (5 themed machines)
+│       ├── slots/[id]/             # Classic 3-reel slot machines (5 themed machines)
+│       ├── videoslots/[id]/        # 5-reel video slots with Wilds, Scatters & Free Spins
 │       ├── poker/
 │       │   ├── video-poker/        # Jacks or Better
 │       │   └── three-card/         # 3-Card Poker vs dealer
@@ -174,7 +183,8 @@ src/
 │   ├── PinPad.tsx                  # 4-digit PIN entry
 │   └── WinEffect.tsx               # Per-game particle win animations
 ├── lib/
-│   ├── slotMachines.ts             # Slot machine configs (add new machines here)
+│   ├── slotMachines.ts             # 3-reel & 5-reel video slot configs (add new machines here)
+│   ├── videoSlots.ts               # 5-reel payline, Wild, Scatter & Free Spin engine
 │   ├── pokerVariants.ts            # Poker variant registry (add new variants here)
 │   ├── games.ts                    # Roulette wheel data
 │   ├── sounds.ts                   # Web Audio API sound generation
@@ -191,7 +201,7 @@ src/
 ## Adding Content
 
 ### New slot machine
-Append one entry to `src/lib/slotMachines.ts`:
+Append one entry to `SLOT_MACHINES` (3-reel) or `VIDEO_SLOT_MACHINES` (5-reel with Wilds, Scatters & Free Spin multipliers) in `src/lib/slotMachines.ts`:
 
 ```ts
 {

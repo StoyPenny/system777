@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo } from "react";
 
-type GameId = "slots" | "poker" | "roulette" | "blackjack" | "keno" | "baccarat" | "hilo" | "highcard" | "war" | "reddog" | "bingo" | "yacht" | "mines" | "tower" | "horses" | "crownanchor" | "craps" | "plinko" | "crash";
+type GameId = "slots" | "videoslots" | "poker" | "roulette" | "blackjack" | "keno" | "baccarat" | "hilo" | "highcard" | "war" | "reddog" | "bingo" | "yacht" | "mines" | "tower" | "horses" | "crownanchor" | "craps" | "plinko" | "crash";
 
 interface WinEffectProps {
   show: boolean;
@@ -41,6 +41,12 @@ const CONFIGS: Record<GameId, {
     winEmoji: ["🪙", "🪙", "💰", "🪙", "🪙", "🪙", "💰"],
     bigEmoji: ["🪙", "💰", "⭐", "🌟", "💎", "🪙", "🪙", "💰", "⭐", "💎"],
     flashColor: "rgba(250,204,21,0.35)",  // gold
+  },
+  videoslots: {
+    style: "burst",
+    winEmoji: ["🌟", "🪙", "✨", "💰", "💎", "⭐", "🪙"],
+    bigEmoji: ["🌟", "💎", "👑", "🔥", "💰", "⚡", "✨", "🪙", "⭐", "🎉"],
+    flashColor: "rgba(251,191,36,0.38)",  // amber-gold
   },
   poker: {
     style: "rise",

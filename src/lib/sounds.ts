@@ -101,3 +101,28 @@ export function playSpinClick() {
   tone(440, 0, 0.08, "square", 0.2);
   tone(550, 0.05, 0.08, "square", 0.15);
 }
+
+export function playReelStop(reelIndex: number) {
+  // Crisp mechanical thud pitched slightly higher across reels 0..4
+  tone(170 + reelIndex * 28, 0, 0.07, "triangle", 0.22);
+  noise(0, 0.03, 0.16, 2600);
+}
+
+export function playScatterHit(scatterCount: number) {
+  // Rising crystalline chime that builds anticipation as scatters land
+  const notes = [659, 880, 1175, 1568, 2093];
+  const base = notes[Math.min(Math.max(scatterCount - 1, 0), notes.length - 1)];
+  tone(base, 0, 0.22, "sine", 0.24);
+  tone(base * 1.5, 0.05, 0.24, "triangle", 0.14);
+}
+
+export function playBonusTrigger() {
+  // Triumphant arcade bonus fanfare
+  [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) =>
+    tone(f, i * 0.085, 0.35, "square", 0.24)
+  );
+  [262, 330, 392, 523].forEach((f, i) =>
+    tone(f, 0.18 + i * 0.14, 0.45, "triangle", 0.16)
+  );
+}
+

@@ -204,4 +204,26 @@ export function playNudge() {
   noise(0, 0.08, 0.2, 600);
 }
 
+// ── Slingo sounds ────────────────────────────────────
+
+export function playSlingoDab() {
+  // Crisp upbeat dab chime
+  tone(880, 0, 0.08, "triangle", 0.18);
+  tone(1319, 0.04, 0.11, "sine", 0.16);
+}
+
+export function playSlingoLine(lineCount: number) {
+  // Ascending Slingo line fanfare, pitched up as you climb the ladder
+  const shift = Math.min(lineCount, 10) * 35;
+  [523, 659, 784, 1047].forEach((f, i) =>
+    tone(f + shift, i * 0.065, 0.22, "triangle", 0.22)
+  );
+}
+
+export function playDevilBuzz() {
+  // Cheeky low buzzer for a Devil blocker
+  tone(195, 0, 0.14, "sawtooth", 0.16);
+  tone(145, 0.1, 0.18, "sawtooth", 0.15);
+}
+
 

@@ -196,6 +196,15 @@ const GAMES = [
     color: "from-amber-800 to-yellow-950",
     border: "border-amber-600 hover:border-yellow-400",
   },
+  {
+    id: "slingo",
+    name: "Slingo",
+    description: "Spin 5 reels to dab the 5×5 grid & climb the ladder",
+    emoji: "🌟",
+    keys: "[L]",
+    color: "from-sky-800 to-indigo-950",
+    border: "border-sky-500 hover:border-yellow-400",
+  },
 ];
 
 export default function Lobby() {
@@ -231,6 +240,7 @@ export default function Lobby() {
       if (e.key.toLowerCase() === "x") router.push("/games/crash");
       if (e.key.toLowerCase() === "s") router.push("/games/scratchoffs");
       if (e.key.toLowerCase() === "q") router.push("/games/coinpusher");
+      if (e.key.toLowerCase() === "l") router.push("/games/slingo");
       if (e.key === "Escape") handleLogout();
     };
     window.addEventListener("keydown", handle);

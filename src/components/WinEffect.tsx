@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo } from "react";
 
-type GameId = "slots" | "videoslots" | "poker" | "roulette" | "blackjack" | "keno" | "baccarat" | "hilo" | "highcard" | "war" | "reddog" | "bingo" | "yacht" | "mines" | "tower" | "horses" | "crownanchor" | "craps" | "plinko" | "crash" | "scratchoffs" | "coinpusher";
+type GameId = "slots" | "videoslots" | "poker" | "roulette" | "blackjack" | "keno" | "baccarat" | "hilo" | "highcard" | "war" | "reddog" | "bingo" | "yacht" | "mines" | "tower" | "horses" | "crownanchor" | "craps" | "plinko" | "crash" | "scratchoffs" | "coinpusher" | "slingo";
 
 interface WinEffectProps {
   show: boolean;
@@ -167,6 +167,12 @@ const CONFIGS: Record<GameId, {
     winEmoji: ["🪙", "🪙", "💰", "💎", "✨", "🪙", "⭐"],
     bigEmoji: ["🪙", "💰", "💎", "👑", "🔥", "⭐", "🌟", "🪙", "💎", "✨"],
     flashColor: "rgba(245,158,11,0.34)",  // amber-gold
+  },
+  slingo: {
+    style: "burst",
+    winEmoji: ["⭐", "🃏", "🌟", "💰", "✨", "🎯", "🪙"],
+    bigEmoji: ["🌟", "🃏", "👑", "💰", "💎", "🔥", "⭐", "✨", "🎉", "🪙"],
+    flashColor: "rgba(56,189,248,0.32)",  // electric sky/gold
   },
 };
 

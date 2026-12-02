@@ -11,12 +11,16 @@ const NUMERIC: Record<string, number> = {
   "10": 10, J: 11, Q: 12, K: 13, A: 14,
 };
 
-/** Fresh 52-card deck, Fisher–Yates shuffled. */
-export function makeDeck(): PokerCard[] {
+export const JOKER_CARD: PokerCard = { suit: "★", value: "JKR", numericValue: 0 };
+export const isJoker = (c: PokerCard) => c.value === "JKR";
+
+/** Fresh 52-card deck (or 53-card with Joker), Fisher–Yates shuffled. */
+export function makeDeck(withJoker = false): PokerCard[] {
   const deck: PokerCard[] = [];
   for (const suit of SUITS)
     for (const value of VALUES)
       deck.push({ suit, value, numericValue: NUMERIC[value] });
+  if (withJoker) deck.push({ ...JOKER_CARD });
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -133,6 +137,84 @@ export function bestHand(cards: PokerCard[]): HandRank {
 
 /** Showdown text from the player's point of view, e.g. "YOUR FLUSH BEATS DEALER'S STRAIGHT". */
 export function showdownText(player: HandRank, dealer: HandRank, playerWon: boolean): string {
+  const [w, l, who] = playerWon ? [player, dealer, "YOUR"] : [dealer, player, "DEALER'S"];
+  return w.name === l.name
+    ? `${who} ${w.name} WINS ON KICKER`
+    : `${who} ${w.name} BEATS ${playerWon ? "DEALER'S" : "YOUR"} ${l.name}`;
+}
+
+// ── Four Card Poker evaluation ───────────────────────
+
+export enum Cat4 {
+  HighCard = 0,
+  Pair,
+  TwoPair,
+  Straight,
+  Flush,
+  Trips,
+  StraightFlush,
+  Quads,
+}
+
+export interface HandRank4 {
+  cat: Cat4;
+  name: string;
+  ranks: number[];
+  cards: PokerCard[];
+}
+
+/** Evaluate exactly four cards using official Four Card Poker rankings. */
+export function evaluate4(cards: PokerCard[]): HandRank4 {
+  const vals = cards.map(c => c.numericValue).sort((a, b) => b - a);
+  const flush = cards.every(c => c.suit === cards[0].suit);
+
+  const counts = new Map<number, number>();
+  for (const v of vals) counts.set(v, (counts.get(v) ?? 0) + 1);
+  const groups = [...counts.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0]);
+  const byGroup = groups.map(([v]) => v);
+
+  const distinct = counts.size === 4;
+  let straightHigh = 0;
+  if (distinct && vals[0] - vals[3] === 3) straightHigh = vals[0];
+  if (distinct && vals[0] === 14 && vals[1] === 4) straightHigh = 4; // A-2-3-4 wheel
+
+  const make = (cat: Cat4, ranks: number[], name: string): HandRank4 => ({ cat, name, ranks, cards });
+
+  if (groups[0][1] === 4) return make(Cat4.Quads, byGroup, `FOUR ${RANK_NAMES[byGroup[0]]}`);
+  if (straightHigh && flush) return make(Cat4.StraightFlush, [straightHigh], "STRAIGHT FLUSH");
+  if (groups[0][1] === 3) return make(Cat4.Trips, byGroup, `THREE ${RANK_NAMES[byGroup[0]]}`);
+  if (flush) return make(Cat4.Flush, vals, "FLUSH");
+  if (straightHigh) return make(Cat4.Straight, [straightHigh], "STRAIGHT");
+  if (groups[0][1] === 2 && groups[1][1] === 2) return make(Cat4.TwoPair, byGroup, "TWO PAIR");
+  if (groups[0][1] === 2) return make(Cat4.Pair, byGroup, `PAIR OF ${RANK_NAMES[byGroup[0]]}`);
+  return make(Cat4.HighCard, vals, `${HIGH_NAMES[vals[0]]} HIGH`);
+}
+
+export function compareHands4(a: HandRank4, b: HandRank4): number {
+  if (a.cat !== b.cat) return a.cat - b.cat;
+  for (let i = 0; i < Math.max(a.ranks.length, b.ranks.length); i++) {
+    const d = (a.ranks[i] ?? 0) - (b.ranks[i] ?? 0);
+    if (d !== 0) return d;
+  }
+  return 0;
+}
+
+/** Best four-card hand from 4–6 cards. */
+export function bestHand4(cards: PokerCard[]): HandRank4 {
+  if (cards.length === 4) return evaluate4(cards);
+  let best: HandRank4 | null = null;
+  const n = cards.length;
+  for (let a = 0; a < n; a++)
+    for (let b = a + 1; b < n; b++)
+      for (let c = b + 1; c < n; c++)
+        for (let d = c + 1; d < n; d++) {
+          const h = evaluate4([cards[a], cards[b], cards[c], cards[d]]);
+          if (!best || compareHands4(h, best) > 0) best = h;
+        }
+  return best!;
+}
+
+export function showdownText4(player: HandRank4, dealer: HandRank4, playerWon: boolean): string {
   const [w, l, who] = playerWon ? [player, dealer, "YOUR"] : [dealer, player, "DEALER'S"];
   return w.name === l.name
     ? `${who} ${w.name} WINS ON KICKER`

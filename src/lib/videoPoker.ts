@@ -4,7 +4,7 @@
  * standard video poker pay tables.
  */
 import { PokerCard } from "@/types";
-import { Cat, evaluate5 } from "@/lib/poker";
+import { Cat, evaluate5, isJoker } from "@/lib/poker";
 
 export interface PayRow { label: string; pays: number }
 export interface VPResult { label: string; pays: number }
@@ -16,6 +16,8 @@ export interface VideoPokerVariant {
   paytable: PayRow[];
   evaluate: (hand: PokerCard[]) => VPResult;
   isWild?: (card: PokerCard) => boolean;
+  /** Use a 53-card deck with one Joker */
+  useJoker?: boolean;
   /** Return multiple at or above which the big win effect plays */
   bigWinPays: number;
 }
@@ -121,4 +123,119 @@ export const DEUCES_WILD: VideoPokerVariant = {
   evaluate: evaluateDeuces,
   isWild: isDeuce,
   bigWinPays: 10,
+};
+
+// ── Joker Poker (Kings or Better, 53-card deck) ──────
+
+const JP_TABLE: PayRow[] = [
+  { label: "NATURAL ROYAL FLUSH", pays: 800 },
+  { label: "FIVE OF A KIND", pays: 200 },
+  { label: "JOKER ROYAL FLUSH", pays: 100 },
+  { label: "STRAIGHT FLUSH", pays: 50 },
+  { label: "FOUR OF A KIND", pays: 20 },
+  { label: "FULL HOUSE", pays: 7 },
+  { label: "FLUSH", pays: 5 },
+  { label: "STRAIGHT", pays: 3 },
+  { label: "THREE OF A KIND", pays: 2 },
+  { label: "TWO PAIR", pays: 1 },
+  { label: "KINGS OR BETTER", pays: 1 },
+];
+
+function evaluateJokerPoker(hand: PokerCard[]): VPResult {
+  const naturals = hand.filter(c => !isJoker(c));
+  const wilds = 5 - naturals.length;
+
+  if (wilds === 0) {
+    const h = evaluate5(hand);
+    switch (h.cat) {
+      case Cat.RoyalFlush:    return pay(JP_TABLE, "NATURAL ROYAL FLUSH");
+      case Cat.StraightFlush: return pay(JP_TABLE, "STRAIGHT FLUSH");
+      case Cat.Quads:         return pay(JP_TABLE, "FOUR OF A KIND");
+      case Cat.FullHouse:     return pay(JP_TABLE, "FULL HOUSE");
+      case Cat.Flush:         return pay(JP_TABLE, "FLUSH");
+      case Cat.Straight:      return pay(JP_TABLE, "STRAIGHT");
+      case Cat.Trips:         return pay(JP_TABLE, "THREE OF A KIND");
+      case Cat.TwoPair:       return pay(JP_TABLE, "TWO PAIR");
+      case Cat.Pair:          return h.ranks[0] >= 13 ? pay(JP_TABLE, "KINGS OR BETTER") : NO_WIN;
+      default:                return NO_WIN;
+    }
+  }
+
+  const vals = naturals.map(c => c.numericValue);
+  const counts = new Map<number, number>();
+  for (const v of vals) counts.set(v, (counts.get(v) ?? 0) + 1);
+  const maxCount = Math.max(0, ...counts.values());
+  const pairs = [...counts.values()].filter(n => n === 2).length;
+
+  const flush = naturals.every(c => c.suit === naturals[0]?.suit);
+  const straight = canStraight(vals);
+  const royalRanks = vals.every(v => v >= 10);
+
+  if (maxCount === 4)                    return pay(JP_TABLE, "FIVE OF A KIND");
+  if (flush && straight && royalRanks)   return pay(JP_TABLE, "JOKER ROYAL FLUSH");
+  if (flush && straight)                 return pay(JP_TABLE, "STRAIGHT FLUSH");
+  if (maxCount === 3)                    return pay(JP_TABLE, "FOUR OF A KIND");
+  if (pairs === 2)                       return pay(JP_TABLE, "FULL HOUSE");
+  if (flush)                             return pay(JP_TABLE, "FLUSH");
+  if (straight)                          return pay(JP_TABLE, "STRAIGHT");
+  if (maxCount === 2)                    return pay(JP_TABLE, "THREE OF A KIND");
+  if (vals.some(v => v >= 13))           return pay(JP_TABLE, "KINGS OR BETTER");
+  return NO_WIN;
+}
+
+export const JOKER_POKER: VideoPokerVariant = {
+  gameId: "joker-poker",
+  title: "JOKER POKER",
+  paytable: JP_TABLE,
+  evaluate: evaluateJokerPoker,
+  isWild: isJoker,
+  useJoker: true,
+  bigWinPays: 20,
+};
+
+// ── Double Double Bonus (9/6 full pay) ───────────────
+
+const DDB_TABLE: PayRow[] = [
+  { label: "ROYAL FLUSH", pays: 800 },
+  { label: "FOUR ACES + 2/3/4", pays: 400 },
+  { label: "FOUR ACES", pays: 160 },
+  { label: "FOUR 2s–4s + A–4", pays: 160 },
+  { label: "FOUR 2s–4s", pays: 80 },
+  { label: "STRAIGHT FLUSH", pays: 50 },
+  { label: "FOUR 5s–KINGS", pays: 50 },
+  { label: "FULL HOUSE", pays: 9 },
+  { label: "FLUSH", pays: 6 },
+  { label: "STRAIGHT", pays: 4 },
+  { label: "THREE OF A KIND", pays: 3 },
+  { label: "TWO PAIR", pays: 1 },
+  { label: "JACKS OR BETTER", pays: 1 },
+];
+
+function evaluateDDB(hand: PokerCard[]): VPResult {
+  const h = evaluate5(hand);
+  switch (h.cat) {
+    case Cat.RoyalFlush:    return pay(DDB_TABLE, "ROYAL FLUSH");
+    case Cat.StraightFlush: return pay(DDB_TABLE, "STRAIGHT FLUSH");
+    case Cat.Quads: {
+      const [quad, kicker] = h.ranks;
+      if (quad === 14) return kicker <= 4 ? pay(DDB_TABLE, "FOUR ACES + 2/3/4") : pay(DDB_TABLE, "FOUR ACES");
+      if (quad <= 4)   return (kicker === 14 || kicker <= 4) ? pay(DDB_TABLE, "FOUR 2s–4s + A–4") : pay(DDB_TABLE, "FOUR 2s–4s");
+      return pay(DDB_TABLE, "FOUR 5s–KINGS");
+    }
+    case Cat.FullHouse:     return pay(DDB_TABLE, "FULL HOUSE");
+    case Cat.Flush:         return pay(DDB_TABLE, "FLUSH");
+    case Cat.Straight:      return pay(DDB_TABLE, "STRAIGHT");
+    case Cat.Trips:         return pay(DDB_TABLE, "THREE OF A KIND");
+    case Cat.TwoPair:       return pay(DDB_TABLE, "TWO PAIR");
+    case Cat.Pair:          return h.ranks[0] >= 11 ? pay(DDB_TABLE, "JACKS OR BETTER") : NO_WIN;
+    default:                return NO_WIN;
+  }
+}
+
+export const DOUBLE_DOUBLE_BONUS: VideoPokerVariant = {
+  gameId: "double-double-bonus",
+  title: "DOUBLE DOUBLE BONUS",
+  paytable: DDB_TABLE,
+  evaluate: evaluateDDB,
+  bigWinPays: 50,
 };

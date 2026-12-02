@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import BalanceBar from "@/components/BalanceBar";
 import { clearSession } from "@/lib/session";
 import { useSessionUser } from "@/lib/useSessionUser";
+import { POKER_VARIANTS } from "@/lib/pokerVariants";
 
 const GAMES = [
   {
@@ -18,7 +19,7 @@ const GAMES = [
   {
     id: "poker",
     name: "Poker",
-    description: "6 variants — video poker and table games",
+    description: `${POKER_VARIANTS.length} variants — video poker and table games`,
     emoji: "🃏",
     keys: "[2]",
     color: "from-green-900 to-green-950",

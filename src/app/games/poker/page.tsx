@@ -5,6 +5,8 @@ import { useSessionUser } from "@/lib/useSessionUser";
 import BalanceBar from "@/components/BalanceBar";
 import { POKER_VARIANTS } from "@/lib/pokerVariants";
 
+const PICKER_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "A", "B", "C", "D", "E", "F"];
+
 export default function PokerPickerPage() {
   const router = useRouter();
   const user = useSessionUser();
@@ -12,11 +14,11 @@ export default function PokerPickerPage() {
 
   useEffect(() => {
     const handle = (e: KeyboardEvent) => {
-      const idx = parseInt(e.key) - 1;
+      if (e.key === "Escape") { router.push("/lobby"); return; }
+      const idx = PICKER_KEYS.indexOf(e.key.toUpperCase());
       if (idx >= 0 && idx < POKER_VARIANTS.length) {
         router.push(POKER_VARIANTS[idx].path);
       }
-      if (e.key === "Escape") router.push("/lobby");
     };
     window.addEventListener("keydown", handle);
     return () => window.removeEventListener("keydown", handle);
@@ -53,7 +55,7 @@ export default function PokerPickerPage() {
               <div className="flex items-start justify-between">
                 <span className="text-6xl">{variant.previewEmoji}</span>
                 <span className="text-xs font-mono text-neutral-500 border border-neutral-700 px-2 py-0.5 rounded">
-                  [{i + 1}]
+                  [{PICKER_KEYS[i] ?? i + 1}]
                 </span>
               </div>
               <div>

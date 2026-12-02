@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 interface PinPadProps {
   onSubmit: (pin: string) => void;
@@ -11,28 +11,28 @@ interface PinPadProps {
 export default function PinPad({ onSubmit, onCancel, username, error }: PinPadProps) {
   const [pin, setPin] = useState("");
 
+  // Submit as soon as the 4th digit is entered (done in the event handler,
+  // not an effect, to avoid a cascading re-render).
+  const press = useCallback((digit: string) => {
+    if (pin.length >= 4) return;
+    const next = pin + digit;
+    if (next.length === 4) {
+      onSubmit(next);
+      setPin("");
+    } else {
+      setPin(next);
+    }
+  }, [pin, onSubmit]);
+
   useEffect(() => {
     const handle = (e: KeyboardEvent) => {
-      if (e.key >= "0" && e.key <= "9" && pin.length < 4) {
-        setPin((p) => p + e.key);
-      }
+      if (e.key >= "0" && e.key <= "9") press(e.key);
       if (e.key === "Backspace") setPin((p) => p.slice(0, -1));
       if (e.key === "Escape") onCancel();
     };
     window.addEventListener("keydown", handle);
     return () => window.removeEventListener("keydown", handle);
-  }, [pin, onCancel]);
-
-  useEffect(() => {
-    if (pin.length === 4) {
-      onSubmit(pin);
-      setPin("");
-    }
-  }, [pin, onSubmit]);
-
-  const press = (digit: string) => {
-    if (pin.length < 4) setPin((p) => p + digit);
-  };
+  }, [press, onCancel]);
 
   return (
     <div className="flex flex-col items-center gap-6">

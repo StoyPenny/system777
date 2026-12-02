@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import BalanceBar from "@/components/BalanceBar";
 import BetSelector from "@/components/BetSelector";
 import WinEffect from "@/components/WinEffect";
-import { loadSession, saveSession } from "@/lib/session";
+import { saveSession } from "@/lib/session";
+import { useSessionUser } from "@/lib/useSessionUser";
 import { playWin, playBigWin, playLose, playTick } from "@/lib/sounds";
-import { UserProfile } from "@/types";
 
 const ROWS = 8;
 const COLS = 3;
@@ -22,7 +22,7 @@ type Phase = "betting" | "climbing" | "result";
 
 export default function TowerPage() {
   const router = useRouter();
-  const [user, setUser]       = useState<UserProfile | null>(null);
+  const user = useSessionUser();
   const [bet, setBet]         = useState(10);
   const [phase, setPhase]     = useState<Phase>("betting");
   const [traps, setTraps]     = useState<number[]>(Array(ROWS).fill(0));
@@ -32,11 +32,6 @@ export default function TowerPage() {
   const [message, setMessage] = useState("SET YOUR BET — CLIMB THE TOWER!");
   const [winEffect, setWinEffect] = useState({ show: false, big: false });
 
-  useEffect(() => {
-    const session = loadSession();
-    if (!session) { router.replace("/"); return; }
-    setUser(session);
-  }, [router]);
 
   const reset = useCallback(() => {
     setTraps(Array(ROWS).fill(0));
@@ -63,7 +58,7 @@ export default function TowerPage() {
   const cashOut = useCallback(async () => {
     if (phase !== "climbing" || currentRow === 0 || !user) return;
     const mult  = MULTIPLIERS[currentRow - 1];
-    const delta = Math.floor(bet * mult);
+    const delta = Math.floor(bet * mult) - bet; // multiplier includes the stake — record profit only
     const isBig = currentRow >= 5;
 
     setPhase("result");
@@ -79,7 +74,6 @@ export default function TowerPage() {
     if (res.ok) {
       const { user: updated } = await res.json();
       saveSession(updated);
-      setUser(updated);
     }
   }, [phase, currentRow, user, bet]);
 
@@ -104,7 +98,6 @@ export default function TowerPage() {
       if (res.ok) {
         const { user: updated } = await res.json();
         saveSession(updated);
-        setUser(updated);
       }
     } else {
       // Safe pick
@@ -115,7 +108,7 @@ export default function TowerPage() {
       if (next === ROWS) {
         // All rows cleared!
         const mult  = MULTIPLIERS[ROWS - 1];
-        const delta = Math.floor(bet * mult);
+        const delta = Math.floor(bet * mult) - bet; // multiplier includes the stake — record profit only
         setCurrentRow(next);
         setPhase("result");
         playBigWin();
@@ -130,7 +123,6 @@ export default function TowerPage() {
         if (res.ok) {
           const { user: updated } = await res.json();
           saveSession(updated);
-          setUser(updated);
         }
       } else {
         setCurrentRow(next);
@@ -317,7 +309,7 @@ export default function TowerPage() {
           >
             {currentRow === 0
               ? "PICK YOUR FIRST TILE"
-              : `CASH OUT ${curMult}× [SPACE] · +${Math.floor(bet * curMult!).toLocaleString()}`}
+              : `CASH OUT ${curMult}× [SPACE] · +${(Math.floor(bet * curMult!) - bet).toLocaleString()}`}
           </button>
         )}
 

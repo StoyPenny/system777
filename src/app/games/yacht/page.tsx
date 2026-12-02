@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import BalanceBar from "@/components/BalanceBar";
 import BetSelector from "@/components/BetSelector";
 import WinEffect from "@/components/WinEffect";
-import { loadSession, saveSession } from "@/lib/session";
+import { saveSession } from "@/lib/session";
+import { useSessionUser } from "@/lib/useSessionUser";
 import { playWin, playBigWin, playLose, playTick } from "@/lib/sounds";
 import { UserProfile } from "@/types";
 
@@ -59,7 +60,7 @@ type Phase = "betting" | "rolling" | "result";
 
 export default function YachtPage() {
   const router = useRouter();
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const user = useSessionUser();
   const [bet, setBet] = useState(10);
   const [phase, setPhase] = useState<Phase>("betting");
   const [dice, setDice] = useState<number[]>([1, 1, 1, 1, 1]);
@@ -70,11 +71,6 @@ export default function YachtPage() {
   const [message, setMessage] = useState("PLACE YOUR BET");
   const [winEffect, setWinEffect] = useState({ show: false, big: false });
 
-  useEffect(() => {
-    const session = loadSession();
-    if (!session) { router.replace("/"); return; }
-    setUser(session);
-  }, [router]);
 
   const animateRoll = useCallback(async (finalDice: number[], heldMask: boolean[]) => {
     setRolling(true);
@@ -123,7 +119,6 @@ export default function YachtPage() {
     if (res.ok) {
       const { user: updated } = await res.json();
       saveSession(updated);
-      setUser(updated);
     }
   }, []);
 

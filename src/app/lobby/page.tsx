@@ -1,9 +1,9 @@
 "use client";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import BalanceBar from "@/components/BalanceBar";
-import { loadSession, clearSession, saveSession } from "@/lib/session";
-import { UserProfile } from "@/types";
+import { clearSession } from "@/lib/session";
+import { useSessionUser } from "@/lib/useSessionUser";
 
 const GAMES = [
   {
@@ -17,8 +17,8 @@ const GAMES = [
   },
   {
     id: "poker",
-    name: "Video Poker",
-    description: "Hold or draw for the best hand",
+    name: "Poker",
+    description: "6 variants — video poker and table games",
     emoji: "🃏",
     keys: "[2]",
     color: "from-green-900 to-green-950",
@@ -150,17 +150,39 @@ const GAMES = [
     color: "from-fuchsia-900 to-fuchsia-950",
     border: "border-fuchsia-700 hover:border-fuchsia-400",
   },
+  {
+    id: "craps",
+    name: "Craps",
+    description: "Pass line, point, odds — roll the bones",
+    emoji: "🎲",
+    keys: "[D]",
+    color: "from-stone-800 to-stone-950",
+    border: "border-stone-600 hover:border-stone-400",
+  },
+  {
+    id: "plinko",
+    name: "Plinko",
+    description: "Drop balls through the pegs for multipliers",
+    emoji: "🔴",
+    keys: "[P]",
+    color: "from-pink-900 to-pink-950",
+    border: "border-pink-700 hover:border-pink-400",
+  },
+  {
+    id: "crash",
+    name: "Crash",
+    description: "Ride the rocket — cash out before it crashes",
+    emoji: "🚀",
+    keys: "[X]",
+    color: "from-slate-800 to-slate-950",
+    border: "border-slate-600 hover:border-slate-400",
+  },
 ];
 
 export default function Lobby() {
   const router = useRouter();
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const user = useSessionUser();
 
-  useEffect(() => {
-    const session = loadSession();
-    if (!session) { router.replace("/"); return; }
-    setUser(session);
-  }, [router]);
 
   const handleLogout = useCallback(() => {
     clearSession();
@@ -185,6 +207,9 @@ export default function Lobby() {
       if (e.key.toLowerCase() === "t") router.push("/games/tower");
       if (e.key.toLowerCase() === "h") router.push("/games/horses");
       if (e.key.toLowerCase() === "c") router.push("/games/crownanchor");
+      if (e.key.toLowerCase() === "d") router.push("/games/craps");
+      if (e.key.toLowerCase() === "p") router.push("/games/plinko");
+      if (e.key.toLowerCase() === "x") router.push("/games/crash");
       if (e.key === "Escape") handleLogout();
     };
     window.addEventListener("keydown", handle);

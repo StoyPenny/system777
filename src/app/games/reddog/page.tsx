@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import BalanceBar from "@/components/BalanceBar";
 import BetSelector from "@/components/BetSelector";
 import WinEffect from "@/components/WinEffect";
-import { loadSession, saveSession } from "@/lib/session";
+import { saveSession } from "@/lib/session";
+import { useSessionUser } from "@/lib/useSessionUser";
 import { playWin, playBigWin, playLose, playCardFlip } from "@/lib/sounds";
 import { UserProfile, PokerCard } from "@/types";
 
@@ -64,7 +65,7 @@ function CardSlot({ card, highlight }: { card?: PokerCard; highlight?: "in" | "o
 
 export default function RedDogPage() {
   const router = useRouter();
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const user = useSessionUser();
   const [bet, setBet] = useState(10);
   const [phase, setPhase] = useState<Phase>("betting");
   const [card1, setCard1] = useState<PokerCard | null>(null);
@@ -76,11 +77,6 @@ export default function RedDogPage() {
   const [message, setMessage] = useState("SET YOUR BET AND DEAL!");
   const [winEffect, setWinEffect] = useState({ show: false, big: false });
 
-  useEffect(() => {
-    const session = loadSession();
-    if (!session) { router.replace("/"); return; }
-    setUser(session);
-  }, [router]);
 
   const callApi = useCallback(async (currentUser: UserProfile, result: string, amount: number) => {
     const res = await fetch("/api/game-session", {
@@ -91,7 +87,6 @@ export default function RedDogPage() {
     if (res.ok) {
       const { user: updated } = await res.json();
       saveSession(updated);
-      setUser(updated);
     }
   }, []);
 

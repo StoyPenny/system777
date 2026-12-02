@@ -1,21 +1,14 @@
 "use client";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useSessionUser } from "@/lib/useSessionUser";
 import BalanceBar from "@/components/BalanceBar";
-import { loadSession } from "@/lib/session";
 import { SLOT_MACHINES } from "@/lib/slotMachines";
-import { useState } from "react";
-import { UserProfile } from "@/types";
 
 export default function SlotPickerPage() {
   const router = useRouter();
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const user = useSessionUser();
 
-  useEffect(() => {
-    const s = loadSession();
-    if (!s) { router.replace("/"); return; }
-    setUser(s);
-  }, [router]);
 
   useEffect(() => {
     const handle = (e: KeyboardEvent) => {

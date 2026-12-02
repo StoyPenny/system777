@@ -4,9 +4,10 @@ import { useRouter } from "next/navigation";
 import BalanceBar from "@/components/BalanceBar";
 import BetSelector from "@/components/BetSelector";
 import WinEffect from "@/components/WinEffect";
-import { loadSession, saveSession } from "@/lib/session";
+import { saveSession } from "@/lib/session";
+import { useSessionUser } from "@/lib/useSessionUser";
 import { playWin, playBigWin, playLose, playCardFlip } from "@/lib/sounds";
-import { UserProfile, PokerCard } from "@/types";
+import { PokerCard } from "@/types";
 
 const SUITS: PokerCard["suit"][] = ["♠", "♥", "♦", "♣"];
 const VALUES = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
@@ -91,7 +92,7 @@ function CardSlot({
 
 export default function HighCardPage() {
   const router = useRouter();
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const user = useSessionUser();
   const [bet, setBet] = useState(10);
   const [phase, setPhase] = useState<Phase>("betting");
   const [playerCard, setPlayerCard] = useState<PokerCard | null>(null);
@@ -100,11 +101,6 @@ export default function HighCardPage() {
   const [message, setMessage] = useState("SET YOUR BET AND DRAW!");
   const [winEffect, setWinEffect] = useState({ show: false, big: false });
 
-  useEffect(() => {
-    const session = loadSession();
-    if (!session) { router.replace("/"); return; }
-    setUser(session);
-  }, [router]);
 
   const draw = useCallback(() => {
     if (!user || user.balance < bet) {
@@ -180,7 +176,6 @@ export default function HighCardPage() {
     if (res.ok) {
       const { user: updated } = await res.json();
       saveSession(updated);
-      setUser(updated);
     }
   }, [phase, user, playerCard, dealerCard, bet]);
 

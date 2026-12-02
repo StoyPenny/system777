@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import BalanceBar from "@/components/BalanceBar";
 import BetSelector from "@/components/BetSelector";
 import WinEffect from "@/components/WinEffect";
-import { loadSession, saveSession } from "@/lib/session";
+import { saveSession } from "@/lib/session";
+import { useSessionUser } from "@/lib/useSessionUser";
 import { playWin, playBigWin, playLose, playCardFlip } from "@/lib/sounds";
 import { UserProfile, PokerCard } from "@/types";
 
@@ -100,7 +101,7 @@ function Hand({ cards, hideSecond = false, label, total }: {
 
 export default function BlackjackPage() {
   const router = useRouter();
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const user = useSessionUser();
   const [bet, setBet] = useState(10);
   const [phase, setPhase] = useState<Phase>("betting");
   const [gameState, setGameState] = useState<GameState>({ deck: [], player: [], dealer: [] });
@@ -108,11 +109,6 @@ export default function BlackjackPage() {
   const [doubled, setDoubled] = useState(false);
   const [winEffect, setWinEffect] = useState<{ show: boolean; big: boolean }>({ show: false, big: false });
 
-  useEffect(() => {
-    const session = loadSession();
-    if (!session) { router.replace("/"); return; }
-    setUser(session);
-  }, [router]);
 
   const settle = useCallback(
     async (playerCards: PokerCard[], dealerCards: PokerCard[], currentUser: UserProfile, currentBet: number, wasDoubled: boolean) => {
@@ -183,7 +179,6 @@ export default function BlackjackPage() {
       if (res.ok) {
         const { user: updated } = await res.json();
         saveSession(updated);
-        setUser(updated);
       }
     },
     []
@@ -194,7 +189,7 @@ export default function BlackjackPage() {
     async (playerCards: PokerCard[], initialDealer: PokerCard[], deckCards: PokerCard[], currentUser: UserProfile, currentBet: number, wasDoubled: boolean) => {
       setPhase("dealer");
       let dealer = [...initialDealer];
-      let deck = [...deckCards];
+      const deck = [...deckCards];
 
       // Animate dealer drawing
       while (handTotal(dealer) < 17) {
@@ -255,7 +250,7 @@ export default function BlackjackPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId: user.id, game: "blackjack", result: "bust", amount: -bet }),
-      }).then((r) => r.json()).then(({ user: updated }) => { saveSession(updated); setUser(updated); });
+      }).then((r) => r.json()).then(({ user: updated }) => { saveSession(updated); });
     } else if (total === 21) {
       setMessage("21! Standing automatically...");
       setTimeout(() => runDealer(newPlayer, dealer, newDeck, user, bet, false), 600);

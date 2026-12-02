@@ -3,10 +3,10 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import BalanceBar from "@/components/BalanceBar";
 import WinEffect from "@/components/WinEffect";
-import { loadSession, saveSession } from "@/lib/session";
+import { saveSession } from "@/lib/session";
+import { useSessionUser } from "@/lib/useSessionUser";
 import { ROULETTE_NUMBERS } from "@/lib/games";
 import { playWin, playBigWin, playLose, playSpinClick, playChipClick } from "@/lib/sounds";
-import { UserProfile } from "@/types";
 
 type BetType =
   | "red" | "black" | "green"
@@ -84,7 +84,7 @@ function NumberBubble({ entry, size = "md" }: { entry: HistoryEntry; size?: "sm"
 
 export default function RoulettePage() {
   const router = useRouter();
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const user = useSessionUser();
   const [bets, setBets] = useState<BetsMap>({});
   const [chip, setChip] = useState(10);
   const [spinning, setSpinning] = useState(false);
@@ -97,11 +97,6 @@ export default function RoulettePage() {
   const totalBetAmount = Object.values(bets).reduce((s, v) => s + (v ?? 0), 0);
   const betCount = Object.values(bets).filter((v) => (v ?? 0) > 0).length;
 
-  useEffect(() => {
-    const session = loadSession();
-    if (!session) { router.replace("/"); return; }
-    setUser(session);
-  }, [router]);
 
   const handleBetClick = useCallback((type: BetType, e: React.MouseEvent) => {
     e.preventDefault();
@@ -207,7 +202,6 @@ export default function RoulettePage() {
           }),
         }).then((r) => r.json()).then(({ user: updated }) => {
           saveSession(updated);
-          setUser(updated);
         });
       }
     };
@@ -246,7 +240,7 @@ export default function RoulettePage() {
   const blackCount = history.filter((h) => h.color === "black").length;
   const greenCount = history.filter((h) => h.color === "green").length;
 
-  const Btn = ({ type, label, sub, className }: { type: BetType; label: string; sub?: string; className: string }) => {
+  const btn = ({ type, label, sub, className }: { type: BetType; label: string; sub?: string; className: string }) => {
     const staked = bets[type] ?? 0;
     return (
       <button
@@ -371,30 +365,30 @@ export default function RoulettePage() {
 
               {/* Red / Black / Green */}
               <div className="grid grid-cols-3 gap-2">
-                <Btn type="red"   label="RED"      className="bg-red-600 hover:bg-red-500" />
-                <Btn type="black" label="BLACK"    className="bg-neutral-700 hover:bg-neutral-600" />
-                <Btn type="green" label="0 GREEN"  sub="35 to 1" className="bg-green-700 hover:bg-green-600" />
+                {btn({ type: "red", label: "RED", className: "bg-red-600 hover:bg-red-500" })}
+                {btn({ type: "black", label: "BLACK", className: "bg-neutral-700 hover:bg-neutral-600" })}
+                {btn({ type: "green", label: "0 GREEN", sub: "35 to 1", className: "bg-green-700 hover:bg-green-600" })}
               </div>
 
               {/* Odd / Even */}
               <div className="grid grid-cols-2 gap-2">
-                <Btn type="odd"  label="ODD"  className="bg-blue-800 hover:bg-blue-700" />
-                <Btn type="even" label="EVEN" className="bg-blue-800 hover:bg-blue-700" />
+                {btn({ type: "odd", label: "ODD", className: "bg-blue-800 hover:bg-blue-700" })}
+                {btn({ type: "even", label: "EVEN", className: "bg-blue-800 hover:bg-blue-700" })}
               </div>
 
               {/* Low / High */}
               <div className="grid grid-cols-2 gap-2">
-                <Btn type="low"  label="LOW"  sub="1 – 18"  className="bg-indigo-800 hover:bg-indigo-700" />
-                <Btn type="high" label="HIGH" sub="19 – 36" className="bg-indigo-800 hover:bg-indigo-700" />
+                {btn({ type: "low", label: "LOW", sub: "1 – 18", className: "bg-indigo-800 hover:bg-indigo-700" })}
+                {btn({ type: "high", label: "HIGH", sub: "19 – 36", className: "bg-indigo-800 hover:bg-indigo-700" })}
               </div>
 
               {/* Dozens */}
               <div className="border-t border-neutral-800 pt-2">
                 <p className="text-xs text-neutral-500 font-mono mb-1.5 text-center tracking-wider">DOZENS — 2 to 1</p>
                 <div className="grid grid-cols-3 gap-2">
-                  <Btn type="1st12" label="1st 12" sub="1 – 12"  className="bg-amber-800 hover:bg-amber-700" />
-                  <Btn type="2nd12" label="2nd 12" sub="13 – 24" className="bg-amber-800 hover:bg-amber-700" />
-                  <Btn type="3rd12" label="3rd 12" sub="25 – 36" className="bg-amber-800 hover:bg-amber-700" />
+                  {btn({ type: "1st12", label: "1st 12", sub: "1 – 12", className: "bg-amber-800 hover:bg-amber-700" })}
+                  {btn({ type: "2nd12", label: "2nd 12", sub: "13 – 24", className: "bg-amber-800 hover:bg-amber-700" })}
+                  {btn({ type: "3rd12", label: "3rd 12", sub: "25 – 36", className: "bg-amber-800 hover:bg-amber-700" })}
                 </div>
               </div>
 

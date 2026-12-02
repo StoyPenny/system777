@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import BalanceBar from "@/components/BalanceBar";
 import BetSelector from "@/components/BetSelector";
 import WinEffect from "@/components/WinEffect";
-import { loadSession, saveSession } from "@/lib/session";
+import { saveSession } from "@/lib/session";
+import { useSessionUser } from "@/lib/useSessionUser";
 import { playWin, playBigWin, playLose, playTick, playSpinClick } from "@/lib/sounds";
 import { SlotMachineConfig } from "@/lib/slotMachines";
 import { UserProfile } from "@/types";
@@ -37,23 +38,18 @@ function Reel({ symbols, spinning, targetIndex, spinDelay = 0, onStop }: ReelPro
   const onStopRef = useRef(onStop);
   useEffect(() => { onStopRef.current = onStop; });
 
-  // Reset state when a new spin begins
+  // Spin animation loop (also resets the reel when a new spin begins)
   useEffect(() => {
     if (!spinning) return;
     hasStoppedRef.current = false;
-    setTransitioning(false);
     posRef.current = 2.0;
-    setDisplayPos(2.0);
-  }, [spinning]);
-
-  // Spin animation loop
-  useEffect(() => {
-    if (!spinning) return;
 
     const SPEED = 0.38; // symbols per frame at ~60fps
     let rafId: number;
 
     const timer = setTimeout(() => {
+      setTransitioning(false);
+      setDisplayPos(posRef.current);
       function tick() {
         posRef.current += SPEED;
         setDisplayPos(posRef.current);
@@ -103,7 +99,7 @@ function Reel({ symbols, spinning, targetIndex, spinDelay = 0, onStop }: ReelPro
     }, 700);
 
     return () => clearTimeout(timer);
-  }, [targetIndex, symbols.length]);
+  }, [targetIndex, symbols.length, strip.length]);
 
   const translateY = -(displayPos * SYMBOL_H);
 
@@ -150,7 +146,7 @@ interface SlotGameProps {
 
 export default function SlotGame({ config }: SlotGameProps) {
   const router = useRouter();
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const user = useSessionUser();
   const [spinning, setSpinning] = useState(false);
   const [targets, setTargets] = useState<(number | null)[]>([null, null, null]);
   const [message, setMessage] = useState("PLACE YOUR BET AND SPIN!");
@@ -159,18 +155,15 @@ export default function SlotGame({ config }: SlotGameProps) {
 
   // Refs to safely read current values inside async callbacks
   const betRef = useRef(bet);
-  betRef.current = bet;
   const userRef = useRef(user);
-  userRef.current = user;
+  useEffect(() => {
+    betRef.current = bet;
+    userRef.current = user;
+  }, [bet, user]);
   const finalSymbolsRef = useRef<string[]>([]);
   const stoppedCountRef = useRef(0);
   const tickIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  useEffect(() => {
-    const session = loadSession();
-    if (!session) { router.replace("/"); return; }
-    setUser(session);
-  }, [router]);
 
   const recordResult = useCallback(async (delta: number, result: string, currentUser: UserProfile) => {
     const res = await fetch("/api/game-session", {
@@ -181,7 +174,6 @@ export default function SlotGame({ config }: SlotGameProps) {
     if (res.ok) {
       const { user: updated } = await res.json();
       saveSession(updated);
-      setUser(updated);
     }
   }, []);
 

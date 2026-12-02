@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import BalanceBar from "@/components/BalanceBar";
 import BetSelector from "@/components/BetSelector";
 import WinEffect from "@/components/WinEffect";
-import { loadSession, saveSession } from "@/lib/session";
+import { saveSession } from "@/lib/session";
+import { useSessionUser } from "@/lib/useSessionUser";
 import { playWin, playBigWin, playLose, playTick } from "@/lib/sounds";
-import { UserProfile } from "@/types";
 
 const HORSES = [
   { id: 0, name: "Ruby",   laneBg: "bg-red-900/40",    chipBg: "bg-red-700",     selBorder: "border-red-400"    },
@@ -68,7 +68,7 @@ function horsePos(elapsed: number, finishTime: number, noise: number[]): number 
 
 export default function HorsesPage() {
   const router = useRouter();
-  const [user,         setUser]        = useState<UserProfile | null>(null);
+  const user = useSessionUser();
   const [bet,          setBet]         = useState(10);
   const [betType,      setBetType]     = useState<BetType>("win");
   const [winHorse,     setWinHorse]    = useState<number | null>(null);
@@ -88,11 +88,6 @@ export default function HorsesPage() {
   } | null>(null);
   const settleRef  = useRef<((order: number[]) => void) | null>(null);
 
-  useEffect(() => {
-    const session = loadSession();
-    if (!session) { router.replace("/"); return; }
-    setUser(session);
-  }, [router]);
 
   const reset = useCallback(() => {
     setPositions([0, 0, 0, 0, 0]);
@@ -151,7 +146,6 @@ export default function HorsesPage() {
       if (res.ok) {
         const { user: updated } = await res.json();
         saveSession(updated);
-        setUser(updated);
       }
     };
   }, []); // runs once; settle reads from captureRef so no stale data

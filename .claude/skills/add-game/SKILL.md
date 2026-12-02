@@ -36,14 +36,14 @@ src/app/games/keno/page.tsx        ← non-card game with phase state machine
 
 All games follow the same skeleton:
 1. `"use client"` directive
-2. Session guard in `useEffect` → redirect to `/` if no session
+2. `const user = useSessionUser();` — reads the session and redirects to `/` if there is none (never `loadSession()` + `setUser()` in a `useEffect`; that fails lint)
 3. `BalanceBar` at the top
 4. `WinEffect` overlay (always present, toggled via state)
 5. `BetSelector` for setting wager (only rendered in betting/bet phase)
 6. Phase state machine: betting → playing → result (names vary per game)
 7. `useCallback` for all actions, `useEffect` for keyboard bindings
 8. `fetch("/api/game-session", ...)` to persist result and update balance
-9. `saveSession(updated)` + `setUser(updated)` after successful API response
+9. `saveSession(updated)` after a successful API response — it updates `user` on every page using the hook
 
 ---
 
@@ -59,9 +59,9 @@ import { useRouter } from "next/navigation";
 import BalanceBar from "@/components/BalanceBar";
 import BetSelector from "@/components/BetSelector";
 import WinEffect from "@/components/WinEffect";
-import { loadSession, saveSession } from "@/lib/session";
+import { saveSession } from "@/lib/session";
+import { useSessionUser } from "@/lib/useSessionUser";
 import { playWin, playBigWin, playLose, playCardFlip, playTick } from "@/lib/sounds";
-import { UserProfile } from "@/types";
 // For card games also import: import { PokerCard } from "@/types";
 ```
 
@@ -89,12 +89,11 @@ const res = await fetch("/api/game-session", {
 });
 if (res.ok) {
   const { user: updated } = await res.json();
-  saveSession(updated);
-  setUser(updated);
+  saveSession(updated); // useSessionUser() picks up the new balance
 }
 ```
 
-`amount` is the **net delta** — not the gross payout. A win of 1:1 on a 50-credit bet sends `amount: 50`. A loss sends `amount: -50`. A push/tie sends `amount: 0`.
+`amount` is the **net delta** — not the gross payout. For a cash-out multiplier that includes the stake (Mines, Tower, Crash), send `Math.floor(bet * mult) - bet`. A win of 1:1 on a 50-credit bet sends `amount: 50`. A loss sends `amount: -50`. A push/tie sends `amount: 0`.
 
 ### Keyboard bindings
 - Always: `Escape` → `router.push("/lobby")`
@@ -228,10 +227,11 @@ Update the `className` if the game count crossed a threshold.
 
 ---
 
-## Step 5 — Type-check
+## Step 5 — Type-check and lint
 
 ```bash
 npx tsc --noEmit
+npx eslint .
 ```
 
 Fix any errors before proceeding.
@@ -253,15 +253,15 @@ Ask the user to test:
 ## Checklist before marking done
 
 - [ ] `src/app/games/<slug>/page.tsx` created
-- [ ] Session guard present (`loadSession` → redirect if null)
+- [ ] `const user = useSessionUser();` used (handles the redirect when there is no session)
 - [ ] `BalanceBar` included
 - [ ] `WinEffect` included and wired with correct `game="<slug>"`
 - [ ] `BetSelector` used for wager input
 - [ ] `/api/game-session` called with correct `amount` delta after each round
-- [ ] `saveSession` + `setUser` called after API response
+- [ ] `saveSession(updated)` called after API response
 - [ ] Reset clears all game state immediately when returning to bet phase
 - [ ] `WinEffect.tsx` updated with new `GameId` and `CONFIGS` entry
 - [ ] `lobby/page.tsx` `GAMES` array updated
 - [ ] `lobby/page.tsx` keyboard handler updated
 - [ ] `lobby/page.tsx` grid `className` updated if needed
-- [ ] `npx tsc --noEmit` passes with no errors
+- [ ] `npx tsc --noEmit` and `npx eslint .` pass with no errors

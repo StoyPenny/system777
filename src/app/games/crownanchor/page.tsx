@@ -3,9 +3,9 @@ import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import BalanceBar from "@/components/BalanceBar";
 import WinEffect from "@/components/WinEffect";
-import { loadSession, saveSession } from "@/lib/session";
+import { saveSession } from "@/lib/session";
+import { useSessionUser } from "@/lib/useSessionUser";
 import { playWin, playBigWin, playLose, playTick } from "@/lib/sounds";
-import { UserProfile } from "@/types";
 
 // Crown & Anchor uses a per-symbol betting board — no BetSelector needed.
 // Keys 1-5 select chip denomination; clicking any symbol adds the active chip.
@@ -51,7 +51,7 @@ function Die({ symbol, blank }: { symbol: string; blank: boolean }) {
 
 export default function CrownAnchorPage() {
   const router = useRouter();
-  const [user,     setUser]     = useState<UserProfile | null>(null);
+  const user = useSessionUser();
   const [bets,     setBets]     = useState<Record<string, number>>(EMPTY_BETS());
   const [chip,     setChip]     = useState(10);
   const [phase,    setPhase]    = useState<Phase>("betting");
@@ -60,11 +60,6 @@ export default function CrownAnchorPage() {
   const [message,  setMessage]  = useState("PLACE YOUR BETS — CLICK A SYMBOL TO ADD CHIPS!");
   const [winEffect,setWinEffect]= useState({ show: false, big: false });
 
-  useEffect(() => {
-    const session = loadSession();
-    if (!session) { router.replace("/"); return; }
-    setUser(session);
-  }, [router]);
 
   const totalBet = Object.values(bets).reduce((s, b) => s + b, 0);
 
@@ -147,7 +142,6 @@ export default function CrownAnchorPage() {
     if (res.ok) {
       const { user: updated } = await res.json();
       saveSession(updated);
-      setUser(updated);
     }
   }, [user, phase, totalBet, bets]);
 

@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import BalanceBar from "@/components/BalanceBar";
 import BetSelector from "@/components/BetSelector";
 import WinEffect from "@/components/WinEffect";
-import { loadSession, saveSession } from "@/lib/session";
+import { saveSession } from "@/lib/session";
+import { useSessionUser } from "@/lib/useSessionUser";
 import { playWin, playBigWin, playLose, playTick } from "@/lib/sounds";
-import { UserProfile } from "@/types";
 
 // Crash — a multiplier climbs from 1.00× until it crashes at a random point.
 // Cash out before the crash to win bet × multiplier.
@@ -38,7 +38,7 @@ function histColor(m: number) {
 
 export default function CrashPage() {
   const router = useRouter();
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const user = useSessionUser();
   const [bet, setBet] = useState(10);
   const [autoCash, setAutoCash] = useState(2);
   const [phase, setPhase] = useState<Phase>("betting");
@@ -54,11 +54,6 @@ export default function CrashPage() {
   const round = useRef<{ crash: number; start: number; bet: number; auto: number; cashed: boolean } | null>(null);
   const lastWhole = useRef(1);
 
-  useEffect(() => {
-    const session = loadSession();
-    if (!session) { router.replace("/"); return; }
-    setUser(session);
-  }, [router]);
 
   const record = useCallback(async (delta: number, result: string) => {
     if (!user) return;
@@ -70,7 +65,6 @@ export default function CrashPage() {
     if (res.ok) {
       const { user: updated } = await res.json();
       saveSession(updated);
-      setUser(updated);
     }
   }, [user]);
 

@@ -4,9 +4,10 @@ import { useRouter } from "next/navigation";
 import BalanceBar from "@/components/BalanceBar";
 import BetSelector from "@/components/BetSelector";
 import WinEffect from "@/components/WinEffect";
-import { loadSession, saveSession } from "@/lib/session";
+import { saveSession } from "@/lib/session";
+import { useSessionUser } from "@/lib/useSessionUser";
 import { playWin, playBigWin, playLose, playCardFlip } from "@/lib/sounds";
-import { UserProfile, PokerCard } from "@/types";
+import { PokerCard } from "@/types";
 
 // ── Deck helpers ─────────────────────────────────────
 
@@ -108,7 +109,7 @@ type Phase = "betting" | "decision" | "reveal" | "result";
 
 export default function ThreeCardPokerPage() {
   const router = useRouter();
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const user = useSessionUser();
   const [ante, setAnte] = useState(10);
   const [phase, setPhase] = useState<Phase>("betting");
   const [playerCards, setPlayerCards] = useState<PokerCard[]>([]);
@@ -117,11 +118,6 @@ export default function ThreeCardPokerPage() {
   const [subMessage, setSubMessage] = useState<string | null>(null);
   const [winEffect, setWinEffect] = useState<{ show: boolean; big: boolean }>({ show: false, big: false });
 
-  useEffect(() => {
-    const session = loadSession();
-    if (!session) { router.replace("/"); return; }
-    setUser(session);
-  }, [router]);
 
   const dealCards = useCallback(() => {
     if (!user || user.balance < ante || ante < MIN_BET) {
@@ -148,7 +144,7 @@ export default function ThreeCardPokerPage() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ userId: user.id, game: "three-card-poker", result: "fold", amount: -ante }),
-    }).then((r) => r.json()).then(({ user: u }) => { saveSession(u); setUser(u); });
+    }).then((r) => r.json()).then(({ user: u }) => { saveSession(u); });
   }, [phase, user, ante]);
 
   const play = useCallback(async () => {
@@ -189,7 +185,7 @@ export default function ThreeCardPokerPage() {
       result = "win";
       big = playerResult.anteBonus >= 4;
       msg = `${playerResult.label} BEATS ${dealerResult.label}! +${delta.toLocaleString()} CREDITS`;
-      big ? playBigWin() : playWin();
+      if (big) playBigWin(); else playWin();
       setWinEffect({ show: true, big });
     } else if (comparison === 0) {
       // Push
@@ -215,7 +211,6 @@ export default function ThreeCardPokerPage() {
     if (res.ok) {
       const { user: updated } = await res.json();
       saveSession(updated);
-      setUser(updated);
     }
   }, [phase, user, ante, playerCards, dealerCards]);
 

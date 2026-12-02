@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import BalanceBar from "@/components/BalanceBar";
 import BetSelector from "@/components/BetSelector";
 import WinEffect from "@/components/WinEffect";
-import { loadSession, saveSession } from "@/lib/session";
+import { saveSession } from "@/lib/session";
+import { useSessionUser } from "@/lib/useSessionUser";
 import { playWin, playBigWin, playLose, playTick } from "@/lib/sounds";
-import { UserProfile } from "@/types";
 
 const GRID = 25; // 5×5
 const MINE_PRESETS = [1, 2, 3, 5, 10, 15, 20, 24];
@@ -35,7 +35,7 @@ type Phase = "betting" | "playing" | "result";
 
 export default function MinesPage() {
   const router = useRouter();
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const user = useSessionUser();
   const [bet, setBet] = useState(10);
   const [mineCount, setMineCount] = useState(3);
   const [phase, setPhase] = useState<Phase>("betting");
@@ -46,11 +46,6 @@ export default function MinesPage() {
   const [message, setMessage] = useState("SET YOUR BET AND CHOOSE MINE COUNT");
   const [winEffect, setWinEffect] = useState({ show: false, big: false });
 
-  useEffect(() => {
-    const session = loadSession();
-    if (!session) { router.replace("/"); return; }
-    setUser(session);
-  }, [router]);
 
   const reset = useCallback(() => {
     setField(Array(GRID).fill(false));
@@ -77,7 +72,7 @@ export default function MinesPage() {
   const cashOut = useCallback(async () => {
     if (phase !== "playing" || picks === 0 || !user) return;
     const mult = multiplierAt(picks, mineCount);
-    const delta = Math.floor(bet * mult);
+    const delta = Math.floor(bet * mult) - bet; // multiplier includes the stake — record profit only
     const isBig = mult >= 5;
 
     setMessage(`CASHED OUT ${mult.toFixed(2)}× — +${delta.toLocaleString()} CREDITS!`);
@@ -94,7 +89,6 @@ export default function MinesPage() {
     if (res.ok) {
       const { user: updated } = await res.json();
       saveSession(updated);
-      setUser(updated);
     }
   }, [phase, picks, user, bet, mineCount]);
 
@@ -119,7 +113,6 @@ export default function MinesPage() {
       if (res.ok) {
         const { user: updated } = await res.json();
         saveSession(updated);
-        setUser(updated);
       }
       return;
     }
@@ -133,7 +126,7 @@ export default function MinesPage() {
     if (newPicks === gemsTotal) {
       // All gems found — auto-win
       const mult = multiplierAt(newPicks, mineCount);
-      const delta = Math.floor(bet * mult);
+      const delta = Math.floor(bet * mult) - bet; // multiplier includes the stake — record profit only
       setMessage(`ALL GEMS FOUND! ${mult.toFixed(2)}× — +${delta.toLocaleString()} CREDITS!`);
       setPhase("result");
       playBigWin();
@@ -147,7 +140,6 @@ export default function MinesPage() {
       if (res.ok) {
         const { user: updated } = await res.json();
         saveSession(updated);
-        setUser(updated);
       }
     } else {
       const mult = multiplierAt(newPicks, mineCount);
@@ -321,7 +313,7 @@ export default function MinesPage() {
           >
             {picks === 0
               ? "REVEAL A GEM FIRST"
-              : `CASH OUT ${curMult.toFixed(2)}× · +${Math.floor(bet * curMult).toLocaleString()} [SPACE]`}
+              : `CASH OUT ${curMult.toFixed(2)}× · +${(Math.floor(bet * curMult) - bet).toLocaleString()} [SPACE]`}
           </button>
         )}
 

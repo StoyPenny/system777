@@ -4,9 +4,10 @@ import { useRouter } from "next/navigation";
 import BalanceBar from "@/components/BalanceBar";
 import BetSelector from "@/components/BetSelector";
 import WinEffect from "@/components/WinEffect";
-import { loadSession, saveSession } from "@/lib/session";
+import { saveSession } from "@/lib/session";
+import { useSessionUser } from "@/lib/useSessionUser";
 import { playWin, playBigWin, playLose, playCardFlip } from "@/lib/sounds";
-import { UserProfile, PokerCard } from "@/types";
+import { PokerCard } from "@/types";
 
 const SUITS: PokerCard["suit"][] = ["♠", "♥", "♦", "♣"];
 const VALUES = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
@@ -52,7 +53,7 @@ type Phase = "idle" | "hold" | "result";
 
 export default function VideoPokerPage() {
   const router = useRouter();
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const user = useSessionUser();
   const [deck, setDeck] = useState<PokerCard[]>([]);
   const [hand, setHand] = useState<PokerCard[]>([]);
   const [held, setHeld] = useState([false, false, false, false, false]);
@@ -62,11 +63,6 @@ export default function VideoPokerPage() {
   const [bet, setBet] = useState(10);
   const [winEffect, setWinEffect] = useState<{ show: boolean; big: boolean }>({ show: false, big: false });
 
-  useEffect(() => {
-    const session = loadSession();
-    if (!session) { router.replace("/"); return; }
-    setUser(session);
-  }, [router]);
 
   const deal = useCallback(() => {
     if (!user || user.balance < bet || bet < MIN_BET) {
@@ -104,7 +100,7 @@ export default function VideoPokerPage() {
     const bigWin = multiplier >= 9;
     setTimeout(() => {
       if (multiplier > 0) {
-        bigWin ? playBigWin() : playWin();
+        if (bigWin) playBigWin(); else playWin();
         setWinEffect({ show: true, big: bigWin });
       } else {
         playLose();
@@ -122,7 +118,6 @@ export default function VideoPokerPage() {
     if (res.ok) {
       const { user: updated } = await res.json();
       saveSession(updated);
-      setUser(updated);
     }
   }, [phase, user, deck, hand, held, bet]);
 

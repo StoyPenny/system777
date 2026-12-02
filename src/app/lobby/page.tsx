@@ -1,9 +1,9 @@
 "use client";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import BalanceBar from "@/components/BalanceBar";
-import { loadSession, clearSession, saveSession } from "@/lib/session";
-import { UserProfile } from "@/types";
+import { clearSession } from "@/lib/session";
+import { useSessionUser } from "@/lib/useSessionUser";
 
 const GAMES = [
   {
@@ -181,13 +181,8 @@ const GAMES = [
 
 export default function Lobby() {
   const router = useRouter();
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const user = useSessionUser();
 
-  useEffect(() => {
-    const session = loadSession();
-    if (!session) { router.replace("/"); return; }
-    setUser(session);
-  }, [router]);
 
   const handleLogout = useCallback(() => {
     clearSession();

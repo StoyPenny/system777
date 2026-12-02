@@ -3,9 +3,9 @@ import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import BalanceBar from "@/components/BalanceBar";
 import WinEffect from "@/components/WinEffect";
-import { loadSession, saveSession } from "@/lib/session";
+import { saveSession } from "@/lib/session";
+import { useSessionUser } from "@/lib/useSessionUser";
 import { playWin, playBigWin, playLose, playTick, playChipClick } from "@/lib/sounds";
-import { UserProfile } from "@/types";
 
 // Craps uses a per-bet board (like Crown & Anchor) — no BetSelector.
 // Keys 1-5 select chip denomination; click a bet area to add the active chip,
@@ -147,7 +147,7 @@ function settle(bets: Bets, phase: Phase, point: number | null, d1: number, d2: 
 
 export default function CrapsPage() {
   const router = useRouter();
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const user = useSessionUser();
   const [bets, setBets] = useState<Bets>(EMPTY_BETS());
   const [chip, setChip] = useState(10);
   const [phase, setPhase] = useState<Phase>("comeout");
@@ -159,11 +159,6 @@ export default function CrapsPage() {
   const [message, setMessage] = useState("COME-OUT ROLL — PLACE YOUR BETS!");
   const [winEffect, setWinEffect] = useState({ show: false, big: false });
 
-  useEffect(() => {
-    const session = loadSession();
-    if (!session) { router.replace("/"); return; }
-    setUser(session);
-  }, [router]);
 
   const totalBet = Object.values(bets).reduce((s, b) => s + b, 0);
 
@@ -260,7 +255,6 @@ export default function CrapsPage() {
     if (res.ok) {
       const { user: updated } = await res.json();
       saveSession(updated);
-      setUser(updated);
     }
   }, [user, rolling, totalBet, bets, phase, point]);
 

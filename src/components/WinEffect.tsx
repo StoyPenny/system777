@@ -188,7 +188,6 @@ export default function WinEffect({ show, game, big, onDone }: WinEffectProps) {
   const particles = useMemo(
     () => (show ? buildParticles(game, big) : []),
     // Regenerate whenever a new win fires (show flipping true)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [show, game, big]
   );
 

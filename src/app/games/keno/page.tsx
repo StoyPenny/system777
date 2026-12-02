@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import BalanceBar from "@/components/BalanceBar";
 import BetSelector from "@/components/BetSelector";
 import WinEffect from "@/components/WinEffect";
-import { loadSession, saveSession } from "@/lib/session";
+import { saveSession } from "@/lib/session";
+import { useSessionUser } from "@/lib/useSessionUser";
 import { playWin, playBigWin, playLose, playTick } from "@/lib/sounds";
-import { UserProfile } from "@/types";
 
 const MIN_PICKS = 2;
 const MAX_PICKS = 10;
@@ -31,7 +31,7 @@ type Phase = "bet" | "pick" | "drawing" | "result";
 
 export default function KenoPage() {
   const router = useRouter();
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const user = useSessionUser();
   const [bet, setBet] = useState(10);
   const [phase, setPhase] = useState<Phase>("bet");
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -39,11 +39,6 @@ export default function KenoPage() {
   const [message, setMessage] = useState("SET YOUR BET TO START");
   const [winEffect, setWinEffect] = useState({ show: false, big: false });
 
-  useEffect(() => {
-    const session = loadSession();
-    if (!session) { router.replace("/"); return; }
-    setUser(session);
-  }, [router]);
 
   const resetBoard = useCallback(() => {
     setSelected(new Set());
@@ -121,7 +116,6 @@ export default function KenoPage() {
     if (res.ok) {
       const { user: updated } = await res.json();
       saveSession(updated);
-      setUser(updated);
     }
   }, [phase, selected, user, bet]);
 

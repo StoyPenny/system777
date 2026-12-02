@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import BalanceBar from "@/components/BalanceBar";
 import BetSelector from "@/components/BetSelector";
 import WinEffect from "@/components/WinEffect";
-import { loadSession, saveSession } from "@/lib/session";
+import { saveSession } from "@/lib/session";
+import { useSessionUser } from "@/lib/useSessionUser";
 import { playWin, playBigWin, playLose, playTick } from "@/lib/sounds";
 import { UserProfile } from "@/types";
 
@@ -108,7 +109,7 @@ function ballPos(b: Ball, now: number): { x: number; y: number; seg: number } {
 
 export default function PlinkoPage() {
   const router = useRouter();
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const user = useSessionUser();
   const [bet, setBet] = useState(10);
   const [rows, setRows] = useState<Rows>(12);
   const [risk, setRisk] = useState<Risk>("medium");
@@ -127,12 +128,8 @@ export default function PlinkoPage() {
   const apiQueue = useRef<Promise<void>>(Promise.resolve());
   const userRef = useRef<UserProfile | null>(null);
 
-  useEffect(() => {
-    const session = loadSession();
-    if (!session) { router.replace("/"); return; }
-    setUser(session);
-    userRef.current = session;
-  }, [router]);
+
+  useEffect(() => { userRef.current = user; }, [user]);
 
   const inFlight = balls.reduce((s, b) => s + b.bet, 0);
   const available = user ? user.balance - inFlight : 0;
@@ -157,7 +154,6 @@ export default function PlinkoPage() {
           const { user: updated } = await res.json();
           userRef.current = updated;
           saveSession(updated);
-          setUser(updated);
         }
       } catch { /* network error — balance stays as last confirmed */ }
     });

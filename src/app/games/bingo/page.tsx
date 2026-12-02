@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import BalanceBar from "@/components/BalanceBar";
 import BetSelector from "@/components/BetSelector";
 import WinEffect from "@/components/WinEffect";
-import { loadSession, saveSession } from "@/lib/session";
+import { saveSession } from "@/lib/session";
+import { useSessionUser } from "@/lib/useSessionUser";
 import { playWin, playBigWin, playLose, playTick } from "@/lib/sounds";
-import { UserProfile } from "@/types";
 
 // B:1-15  I:16-30  N:31-45  G:46-60  O:61-75
 const COLS = ["B", "I", "N", "G", "O"] as const;
@@ -122,7 +122,7 @@ function BingoCard({
 
 export default function BingoPage() {
   const router = useRouter();
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const user = useSessionUser();
   const [bet, setBet] = useState(10);
   const [numCards, setNumCards] = useState(1);
   const [phase, setPhase] = useState<Phase>("betting");
@@ -131,11 +131,6 @@ export default function BingoPage() {
   const [message, setMessage] = useState("SELECT CARDS AND PLACE YOUR BET!");
   const [winEffect, setWinEffect] = useState({ show: false, big: false });
 
-  useEffect(() => {
-    const session = loadSession();
-    if (!session) { router.replace("/"); return; }
-    setUser(session);
-  }, [router]);
 
   const calledSet = useMemo(() => new Set(calledBalls), [calledBalls]);
 
@@ -216,7 +211,6 @@ export default function BingoPage() {
     if (res.ok) {
       const { user: updated } = await res.json();
       saveSession(updated);
-      setUser(updated);
     }
   }, [user, bet, numCards]);
 

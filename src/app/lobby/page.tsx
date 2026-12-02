@@ -187,6 +187,15 @@ const GAMES = [
     color: "from-zinc-800 to-zinc-950",
     border: "border-zinc-500 hover:border-yellow-400",
   },
+  {
+    id: "coinpusher",
+    name: "Coin Pusher",
+    description: "Time coin drops to push gold & gems over the ledge",
+    emoji: "🪙",
+    keys: "[Q]",
+    color: "from-amber-800 to-yellow-950",
+    border: "border-amber-600 hover:border-yellow-400",
+  },
 ];
 
 export default function Lobby() {
@@ -221,6 +230,7 @@ export default function Lobby() {
       if (e.key.toLowerCase() === "p") router.push("/games/plinko");
       if (e.key.toLowerCase() === "x") router.push("/games/crash");
       if (e.key.toLowerCase() === "s") router.push("/games/scratchoffs");
+      if (e.key.toLowerCase() === "q") router.push("/games/coinpusher");
       if (e.key === "Escape") handleLogout();
     };
     window.addEventListener("keydown", handle);

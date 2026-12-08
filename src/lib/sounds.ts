@@ -226,4 +226,47 @@ export function playDevilBuzz() {
   tone(145, 0.1, 0.18, "sawtooth", 0.15);
 }
 
+// ── Money Wheel sounds ───────────────────────────────
+
+export function playWheelPeg(speedNorm = 0.5) {
+  // Crisp leather-flapper-on-wooden-peg clack; pitch lifts slightly at higher speed
+  const freq = 620 + Math.min(1, Math.max(0, speedNorm)) * 420;
+  tone(freq, 0, 0.028, "triangle", 0.15);
+  noise(0, 0.018, 0.16, 2600);
+}
+
+// ── Penalty Shootout sounds ──────────────────────────
+
+export function playWhistle() {
+  // Referee whistle trill
+  tone(2750, 0, 0.14, "sine", 0.14);
+  tone(2920, 0.05, 0.12, "sine", 0.12);
+  tone(2780, 0.11, 0.14, "sine", 0.14);
+}
+
+export function playBallKick() {
+  // Punchy leather ball strike
+  tone(150, 0, 0.09, "triangle", 0.32);
+  tone(82, 0.015, 0.1, "sine", 0.28);
+  noise(0, 0.04, 0.22, 1200);
+}
+
+export function playGoalCheer(streak = 1) {
+  // Ascending stadium horn + energetic crowd roar swell
+  const lift = Math.min(streak, 5) * 30;
+  [440, 554, 659, 880].forEach((f, i) =>
+    tone(f + lift, i * 0.055, 0.24, "sawtooth", 0.14)
+  );
+  noise(0.06, 0.42, 0.16, 900);
+}
+
+export function playKeeperSave() {
+  // Muffled glove deflection + crowd groan
+  tone(190, 0, 0.08, "triangle", 0.26);
+  noise(0, 0.06, 0.22, 1800);
+  tone(260, 0.08, 0.18, "sawtooth", 0.14);
+  tone(196, 0.2, 0.26, "sawtooth", 0.14);
+}
+
+
 

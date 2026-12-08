@@ -205,6 +205,24 @@ const GAMES = [
     color: "from-sky-800 to-indigo-950",
     border: "border-sky-500 hover:border-yellow-400",
   },
+  {
+    id: "moneywheel",
+    name: "Money Wheel",
+    description: "Big Six 54-wedge wheel with 2× & 7× bonus respins",
+    emoji: "🎡",
+    keys: "[W]",
+    color: "from-amber-700 to-orange-950",
+    border: "border-amber-500 hover:border-yellow-300",
+  },
+  {
+    id: "penalty",
+    name: "Penalty Shootout",
+    description: "Beat the keeper across 5 shots or cash out early",
+    emoji: "⚽",
+    keys: "[K]",
+    color: "from-emerald-800 to-green-950",
+    border: "border-emerald-500 hover:border-lime-400",
+  },
 ];
 
 export default function Lobby() {
@@ -241,6 +259,8 @@ export default function Lobby() {
       if (e.key.toLowerCase() === "s") router.push("/games/scratchoffs");
       if (e.key.toLowerCase() === "q") router.push("/games/coinpusher");
       if (e.key.toLowerCase() === "l") router.push("/games/slingo");
+      if (e.key.toLowerCase() === "w") router.push("/games/moneywheel");
+      if (e.key.toLowerCase() === "k") router.push("/games/penalty");
       if (e.key === "Escape") handleLogout();
     };
     window.addEventListener("keydown", handle);
